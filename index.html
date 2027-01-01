@@ -46,11 +46,11 @@ header h1{font-size:30px}
 
 #archive{max-width:520px;margin:auto;padding:18px 16px 40px}
 #archive header{margin-bottom:18px}#archive header p{margin:6px 0 12px;color:var(--muted)}
-#list{display:grid;gap:10px;list-style:none;margin:0;padding:0}
-#list button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;text-align:left;padding:10px 14px;min-height:64px;background:var(--blue);border:1px solid var(--blue-edge);border-radius:10px}
-#list button:hover{border-color:#000}
-#list b{display:block;font:700 19px/1.2 "Times New Roman",Georgia,serif}#list small{font-size:14px;color:#3d4a55}
-#list .pill{display:grid;place-items:center}
+#list{display:grid;gap:18px;list-style:none;margin:0;padding:0}
+#list li{border:1px solid var(--blue-edge);border-radius:10px;overflow:hidden}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:12px 14px;background:var(--blue);border-bottom:1px solid var(--blue-edge)}
+.top h2{font-size:19px;line-height:1.2}.top small{font-size:14px;color:#3d4a55}.top .pill{min-height:44px;padding:4px 18px}
+#list .scores{padding:12px 14px}#list .scores:has(table){padding:0}
 .mini{display:grid;grid-template-columns:repeat(5,6px);gap:1px}.mini i{height:6px;background:var(--miss)}.mini .right{background:var(--right)}.mini .near{background:var(--near)}
 
 dialog{border:0;padding:0;background:none;width:min(400px,calc(100vw - 24px));max-height:calc(100dvh - 24px);color:var(--ink)}
@@ -65,9 +65,10 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 #initials{width:104px;height:44px;border:2px solid #000;border-radius:8px;text-align:center;font:700 22px/1 inherit;font-family:inherit;letter-spacing:4px;text-transform:uppercase}
 #initials::placeholder{color:#a5a9ae}
 #scoreMsg{font-weight:600}#scoreMsg.bad{color:#b0201c}
-#scores{color:var(--muted);font-size:15px}#scores table{width:100%;border-collapse:collapse;color:var(--ink);font-size:16px}
-#scores td{padding:7px 10px;text-align:left}#scores td:first-child{width:36px;font-weight:700}#scores td:nth-child(2){font-weight:700;letter-spacing:1px}#scores td:last-child{text-align:right}
-#scores tr:nth-child(odd){background:#f3f4f6}#scores tr.me{background:var(--blue)}
+.scores{color:var(--muted);font-size:15px;text-align:center}.scores table{width:100%;border-collapse:collapse;color:var(--ink);font-size:16px}
+.scores td{padding:7px 10px;text-align:left}.scores td:first-child{width:36px;font-weight:700}.scores td:nth-child(2){font-weight:700;letter-spacing:1px}.scores td:last-child{text-align:right}
+.scores .more{text-align:center;color:var(--muted);font-weight:400;letter-spacing:0}
+.scores tr:nth-child(odd){background:#f3f4f6}.scores tr.me{background:var(--blue)}
 .figs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}.figs b{display:block;font-size:26px;line-height:1.1}.figs span{font-size:13px;line-height:1.2;display:block}
 .dist{display:grid;grid-template-columns:14px minmax(0,1fr);gap:5px 8px;text-align:left;font-size:14px;font-weight:600}
 .dist i{display:block;font-style:normal;background:var(--miss);color:#fff;text-align:right;padding:0 7px;min-width:24px}.dist i.me{background:var(--right)}
@@ -103,7 +104,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <form id="scoreForm"><label for="initials">Add your initials to the leaderboard</label>
       <div><input id="initials" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AAA"><button class="pill dark" id="saveScore">Save</button></div></form>
     <p id="scoreMsg" role="status" hidden></p>
-    <h3>Leaderboard</h3><div id="scores"></div>
+    <h3>Leaderboard</h3><div id="scores" class="scores"></div>
   </section>
   <h3 id="yours">Your stats</h3><div class="figs" id="figs"></div><h3>Guesses it took</h3><div class="dist" id="dist"></div>
   <div class="acts"><button class="pill dark" id="copy">Copy result</button><button class="pill" id="resArchive">Archive</button><button class="pill" data-close>Close</button></div>
@@ -290,19 +291,23 @@ async function board(over) {
   say('');
   await drawBoard(day);
 }
-async function drawBoard(day) {
-  $('scores').textContent = 'Loading scores…';
+const drawBoard = day => fill($('scores'), day, () => day === id, 10);
+// Lists a puzzle's players in el: the first max of them, and anyone tied with the last one shown.
+async function fill(el, day, current, max) {
+  el.textContent = 'Loading scores…';
   let rows;
-  try { rows = await GG_SCORES.top(PID(day)); } catch (e) { if (day === id) $('scores').textContent = "Couldn't load the scores."; return; }
-  if (day !== id) return;
-  if (!rows.length) { $('scores').textContent = st.won ? 'No scores yet. Be the first!' : 'No scores yet.'; return; }
+  try { rows = await GG_SCORES.top(PID(day)); } catch (e) { if (current()) el.textContent = "Couldn't load the scores."; return; }
+  if (!current()) return;
+  if (!rows.length) { el.textContent = 'No scores yet. Be the first!'; return; }
   const t = document.createElement('table'), mineId = PID(day) + '::' + token();
-  rows.slice(0, 10).forEach(r => {
+  const shown = rows.filter((r, i) => i < max || r.guesses === rows[max - 1].guesses);
+  shown.forEach(r => {
     const tr = t.insertRow();
     if (r.id === mineId) tr.className = 'me';
     [1 + rows.filter(o => o.guesses < r.guesses).length, r.initials, r.guesses + (r.guesses === 1 ? ' guess' : ' guesses')].forEach(v => tr.insertCell().textContent = v);
   });
-  $('scores').replaceChildren(t);
+  el.replaceChildren(t);
+  if (shown.length < rows.length) { const p = document.createElement('p'); p.className = 'more'; p.textContent = `and ${rows.length - shown.length} more`; el.append(p); }
 }
 $('initials').oninput = e => e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
 $('scoreForm').onsubmit = async e => {
@@ -323,15 +328,19 @@ $('copy').onclick = async () => {
 };
 
 // ---------- Archive ----------
+let near;
 function archive() {
   run++; busy = false;
+  near?.disconnect();
+  // Each puzzle's players load as its card comes into view, so a long archive stays quick.
+  const io = near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); fill(e.target, e.target.dataset.day, () => near === io, 10); } }), { rootMargin: '400px' });
   $('list').replaceChildren();
   for (let d = today(); d >= GG_START; d = addDays(d, -1)) {
-    const s = load(d), over = done(s), li = document.createElement('li'), b = document.createElement('button');
-    const how = over ? (s.won ? `Solved in ${s.g.length}` : 'Not solved') : s?.g.length ? `${s.g.length} of 6 guesses used` : '';
+    const s = load(d), over = done(s), li = document.createElement('li');
+    const how = over ? (s.won ? `solved in ${s.g.length}` : 'not solved') : s?.g.length ? `${s.g.length} of 6 guesses used` : '';
     const mini = s?.g.length ? `<span class="mini">${s.g.flatMap(g => mark(g, answerOf(d))).map(m => `<i class="${m}"></i>`).join('')}</span>` : '<span></span>';
-    b.innerHTML = `<span><b>Puzzle ${numOf(d)}</b><small>${label(d, { weekday: 'short' })}${d === today() ? ' · Today' : ''}${how ? '<br>' + how : ''}</small></span>${mini}<span class="pill${over ? '' : ' dark'}">${over ? 'View' : s?.g.length ? 'Resume' : 'Play'}</span>`;
-    b.onclick = () => go(d); li.append(b); $('list').append(li);
+    li.innerHTML = `<div class="top"><div><h2>Puzzle ${numOf(d)}</h2><small>${label(d, { weekday: 'short' })}${d === today() ? ' · Today' : ''}${how ? '<br>You: ' + how : ''}</small></div>${mini}<button class="pill${over ? '' : ' dark'}" aria-label="${over ? 'View' : s?.g.length ? 'Resume' : 'Play'} puzzle ${numOf(d)}">${over ? 'View' : s?.g.length ? 'Resume' : 'Play'}</button></div><div class="scores" data-day="${d}">Loading scores…</div>`;
+    li.querySelector('button').onclick = () => go(d); $('list').append(li); near.observe(li.lastChild);
   }
   $('game').hidden = true; $('archive').hidden = false; scrollTo(0, 0);
 }
