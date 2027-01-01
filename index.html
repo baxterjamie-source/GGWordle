@@ -59,6 +59,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .card{background:#fff;border:2px solid #000;border-radius:14px;padding:22px 20px;text-align:center}
 .card h2{font-size:29px;margin-bottom:6px}.card h3{font-size:19px;margin:20px 0 8px}.card p{margin:6px 0}
 .card .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
+#result .acts{gap:8px}#result .acts .pill{padding:8px 14px}
 #note{background:var(--blue);border-radius:8px;padding:10px 12px;margin-top:12px}
 #scoreForm{margin-top:16px}#scoreForm label{display:block;font-weight:600}#scoreForm div{display:flex;gap:8px;justify-content:center;margin-top:8px}
 #initials{width:104px;height:44px;border:2px solid #000;border-radius:8px;text-align:center;font:700 22px/1 inherit;font-family:inherit;letter-spacing:4px;text-transform:uppercase}
@@ -105,7 +106,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <h3>Leaderboard</h3><div id="scores"></div>
   </section>
   <h3 id="yours">Your stats</h3><div class="figs" id="figs"></div><h3>Guesses it took</h3><div class="dist" id="dist"></div>
-  <div class="acts"><button class="pill dark" id="copy">Copy result</button><button class="pill" data-close>Close</button></div>
+  <div class="acts"><button class="pill dark" id="copy">Copy result</button><button class="pill" id="resArchive">Archive</button><button class="pill" data-close>Close</button></div>
 </div></dialog>
 
 <dialog id="help" aria-labelledby="hTitle"><div class="card">
@@ -340,7 +341,7 @@ let at;
 function route() { at = location.hash.slice(1); document.querySelectorAll('dialog[open]').forEach(d => d.close()); at === 'archive' ? archive() : open(isOpen(at) ? at : today()); }
 function go(h) { if (location.hash.slice(1) === h) route(); else location.hash = h; }
 addEventListener('hashchange', route);
-$('toArchive').onclick = () => go('archive');
+$('toArchive').onclick = $('resArchive').onclick = () => go('archive');
 $('goToday').onclick = $('playToday').onclick = () => go(today());
 $('toStats').onclick = () => showResult(!done(st));
 $('seeResult').onclick = () => showResult();
