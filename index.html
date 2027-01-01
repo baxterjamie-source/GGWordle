@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The GG Wordle</title>
-<meta name="claude:search" content="A daily five-letter word guessing game, like Wordle. Type a word, get green, yellow and gray tiles, and solve it in six tries. It has an archive of past puzzles, stats, a spoiler-free result to copy and win animations. Black, white, lavender and yellow, in the style of a newspaper mini crossword.">
+<meta name="claude:search" content="A daily five-letter word guessing game, like Wordle. Type a word, get green, yellow and gray tiles, and solve it in six tries. It has an archive of past puzzles, stats, a spoiler-free result to copy and win animations. Black, white, soft green and yellow, in the style of a newspaper mini crossword.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
-:root{color-scheme:light;--ink:#000;--paper:#fff;--muted:#666;--line:#d3d6da;--right:#2f8f46;--near:#ffe23e;--miss:#63676d;--accent:#e2d6fb;--accent-edge:#bfa8ee}
+:root{color-scheme:light;--ink:#000;--paper:#fff;--muted:#666;--line:#d3d6da;--right:#2f8f46;--near:#ffe23e;--miss:#63676d;--accent:#cfebd5;--accent-edge:#93cda0}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{background:var(--paper);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif}
@@ -30,7 +30,7 @@ header h1{font-size:30px}
 .area{flex:1 1 0;min-height:150px;container-type:size;display:flex;align-items:center;justify-content:center;margin:12px 0}
 #grid{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(6,1fr);gap:5px;width:min(100cqw - 16px,100cqh*5/6,350px);aspect-ratio:5/6}
 .tile{display:grid;place-items:center;border:2px solid var(--line);background:#fff;font-weight:700;font-size:clamp(18px,7.5cqh,34px);line-height:1;text-transform:uppercase;user-select:none}
-.tile.full{border-color:#000}.tile.now{background:var(--accent);border-color:#000}
+.tile.full{border-color:#000}.tile.now{background:#eceef1;border-color:#000}
 .tile.right{background:var(--right);border-color:var(--right);color:#fff}
 .tile.near{background:var(--near);border-color:#000;color:#000}
 .tile.miss{background:var(--miss);border-color:var(--miss);color:#fff}
@@ -55,7 +55,7 @@ header h1{font-size:30px}
 
 dialog{border:0;padding:0;background:none;width:min(400px,calc(100vw - 24px));max-height:calc(100dvh - 24px);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
-#result::backdrop{background:#e2d6fb} /* solid, so a screenshot of the result doesn't show the solved board */
+#result::backdrop{background:#cfebd5} /* solid, so a screenshot of the result doesn't show the solved board */
 .card{background:#fff;border:2px solid #000;border-radius:14px;padding:22px 20px;text-align:center}
 .card h2{font-size:29px;margin-bottom:6px}.card h3{font-size:19px;margin:20px 0 8px}.card p{margin:6px 0}
 .card .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
