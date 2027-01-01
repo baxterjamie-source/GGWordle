@@ -1,0 +1,15 @@
+    // The GG Wordle leaderboard: anyone can read it, and add one score per device per puzzle. No edits or deletes.
+    match /wordleScores/{scoreId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['puzzleId', 'initials', 'guesses', 'createdAt'])
+        && request.resource.data.puzzleId is string
+        && request.resource.data.puzzleId.matches('gg-wordle-[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && scoreId.size() < 100
+        && scoreId.matches(request.resource.data.puzzleId + '::.+')
+        && request.resource.data.initials is string
+        && request.resource.data.initials.matches('[A-Z]{3}')
+        && request.resource.data.guesses is int
+        && request.resource.data.guesses >= 1
+        && request.resource.data.guesses <= 6
+        && request.resource.data.createdAt == request.time;
+    }
