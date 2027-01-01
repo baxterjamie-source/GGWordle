@@ -190,6 +190,7 @@ function paint(shown = st.g.length) {
   for (const c in keyEls) if (c > '@') { keyEls[c].className = 'key ' + (best[c] || ''); keyEls[c].setAttribute('aria-label', c.toUpperCase() + (best[c] ? ', ' + WORDS[best[c]] : '')); }
   const over = done(st) && !busy;
   $('keys').hidden = over; $('after').hidden = !over;
+  $('seeResult').textContent = over && st.won && !load('scored::' + id) ? 'Add my score' : 'See result';
   $('again').hidden = !st.won || calm; $('goToday').hidden = id === today();
 }
 
@@ -330,6 +331,7 @@ $('scoreForm').onsubmit = async e => {
   try { await GG_SCORES.add(PID(day), token(), name, st.g.length); }
   catch (err) { if (day === id) { say("Couldn't save. Check your connection and try again.", true); $('initials').disabled = $('saveScore').disabled = false; } return; }
   save('scored::' + day, true); save('initials', name);
+  if (day === id) paint();
   if (day !== id) return;
   $('scoreForm').hidden = true; say('Score saved!'); drawBoard(day);
 };
