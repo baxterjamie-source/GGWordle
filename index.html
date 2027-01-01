@@ -67,7 +67,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 #scoreMsg{font-weight:600}#scoreMsg.bad{color:#b0201c}
 .scores{color:var(--muted);font-size:15px;text-align:center}.scores table{width:100%;border-collapse:collapse;color:var(--ink);font-size:16px}
 .scores td{padding:7px 10px;text-align:left}.scores td:first-child{width:36px;font-weight:700}.scores td:nth-child(2){font-weight:700;letter-spacing:1px}.scores td:last-child{text-align:right}
-.scores .more{text-align:center;color:var(--muted);font-weight:400;letter-spacing:0}
+.scores .more{display:block;width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:#fff;color:var(--ink);font-size:15px;font-weight:600}.scores .more:hover{background:var(--blue)}.scores .more:focus-visible{outline-offset:-3px}
 .scores tr:nth-child(odd){background:#f3f4f6}.scores tr.me{background:var(--blue)}
 .figs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}.figs b{display:block;font-size:26px;line-height:1.1}.figs span{font-size:13px;line-height:1.2;display:block}
 .dist{display:grid;grid-template-columns:14px minmax(0,1fr);gap:5px 8px;text-align:left;font-size:14px;font-weight:600}
@@ -292,7 +292,7 @@ async function board(over) {
   await drawBoard(day);
 }
 const drawBoard = day => fill($('scores'), day, () => day === id, 10);
-// Lists a puzzle's players in el: the first max of them, and anyone tied with the last one shown.
+// Lists a puzzle's players in el: the first max of them, with a button for the rest.
 async function fill(el, day, current, max) {
   el.textContent = 'Loading scores…';
   let rows;
@@ -300,14 +300,20 @@ async function fill(el, day, current, max) {
   if (!current()) return;
   if (!rows.length) { el.textContent = 'No scores yet. Be the first!'; return; }
   const t = document.createElement('table'), mineId = PID(day) + '::' + token();
-  const shown = rows.filter((r, i) => i < max || r.guesses === rows[max - 1].guesses);
-  shown.forEach(r => {
+  rows.forEach((r, i) => {
     const tr = t.insertRow();
+    tr.hidden = i >= max;
     if (r.id === mineId) tr.className = 'me';
     [1 + rows.filter(o => o.guesses < r.guesses).length, r.initials, r.guesses + (r.guesses === 1 ? ' guess' : ' guesses')].forEach(v => tr.insertCell().textContent = v);
   });
   el.replaceChildren(t);
-  if (shown.length < rows.length) { const p = document.createElement('p'); p.className = 'more'; p.textContent = `and ${rows.length - shown.length} more`; el.append(p); }
+  if (rows.length > max) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'more';
+    const set = all => { [...t.rows].forEach((tr, i) => tr.hidden = !all && i >= max); b.textContent = all ? 'Show top ' + max : `Show ${rows.length - max} more…`; b.setAttribute('aria-expanded', all); };
+    b.onclick = () => { set(b.getAttribute('aria-expanded') !== 'true'); b.scrollIntoView({ block: 'nearest' }); };
+    set(false); el.append(b);
+  }
 }
 $('initials').oninput = e => e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
 $('scoreForm').onsubmit = async e => {
