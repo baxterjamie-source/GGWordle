@@ -11,7 +11,8 @@ It is a plain web page with no build step: open `index.html`, or serve the folde
 | `dictionary.js` | The words accepted as guesses |
 | `scores.js` | The shared leaderboard (Firestore) |
 | `firestore-rule.txt` | The rule the leaderboard needs in the Firebase console |
-| `wins.js` | The win animations, from The GG Mini |
+| `scenes.js` | Win animations made for one word each (spoilers): all of January 2027 has one |
+| `wins.js` | Three win animations from The GG Mini, for words with none of their own |
 
 ## Add a personal word
 

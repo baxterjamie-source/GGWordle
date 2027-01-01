@@ -131,6 +131,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <script src="dictionary.js"></script>
 <script src="puzzles.js"></script>
 <script src="wins.js"></script>
+<script src="scenes.js"></script>
 <script src="scores.js"></script>
 <script>
 {
@@ -252,7 +253,9 @@ let playing = false;
 function celebrate(then) {
   if (playing) return;
   playing = true;
-  GG_WINS[(numOf(id) - 1) % GG_WINS.length]($('grid'), [], () => { playing = false; then && then(); });
+  const end = () => { playing = false; then && then(); };
+  if (GG_SCENES[answer]) GG_PLAY_SCENE(GG_SCENES[answer], $('grid'), end);
+  else GG_WINS[(numOf(id) - 1) % GG_WINS.length]($('grid'), [], end);
 }
 
 // ---------- Result and stats ----------
