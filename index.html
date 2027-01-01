@@ -6,6 +6,7 @@
 <title>The GG Wordle</title>
 <meta name="claude:search" content="A daily five-letter word guessing game, like Wordle. Type a word, get green, yellow and gray tiles, and solve it in six tries. It has an archive of past puzzles, stats, a spoiler-free result to copy and win animations. Black, white, soft green and yellow, in the style of a newspaper mini crossword.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root{color-scheme:light;--ink:#000;--paper:#fff;--muted:#666;--line:#d3d6da;--right:#2f8f46;--near:#ffe23e;--miss:#63676d;--accent:#cfebd5;--accent-edge:#93cda0}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -26,6 +27,7 @@ header h1{font-size:30px}
 .bar>:last-child{justify-self:end;display:flex;gap:6px}.bar>:first-child{justify-self:start}
 #date{font-size:14px;color:var(--muted);text-align:center}
 .round{width:36px;padding:0}
+.other{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-top:12px;padding:4px 12px;color:var(--ink);font-weight:600;font-size:15px;text-underline-offset:3px}
 
 .area{flex:1 1 0;min-height:150px;container-type:size;display:flex;align-items:center;justify-content:center;margin:12px 0}
 #grid{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(6,1fr);gap:5px;width:min(100cqw - 16px,100cqh*5/6,350px);aspect-ratio:5/6}
@@ -98,7 +100,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </main>
 
 <main id="archive" hidden>
-  <header><h1>The GG Wordle</h1><p>A new puzzle every day at midnight</p><button class="pill dark" id="playToday">Play today's puzzle</button></header>
+  <header><h1>The GG Wordle</h1><p>A new puzzle every day at midnight</p><button class="pill dark" id="playToday">Play today's puzzle</button>
+    <div><a class="other" href="https://baxterjamie-source.github.io/GGMini/archive.html"><img src="ggmini.svg" alt="" width="28" height="28">Play The GG Mini</a></div></header>
   <ul id="list"></ul>
 </main>
 
@@ -112,6 +115,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   </section>
   <h3 id="yours">Your stats</h3><div class="figs" id="figs"></div><h3>Guesses it took</h3><div class="dist" id="dist"></div>
   <div class="acts"><button class="pill dark" id="copy">Copy result</button><button class="pill" id="resArchive">Archive</button><button class="pill" data-close>Close</button></div>
+  <a class="other" href="https://baxterjamie-source.github.io/GGMini/archive.html"><img src="ggmini.svg" alt="" width="28" height="28">Play The GG Mini</a>
 </div></dialog>
 
 <dialog id="help" aria-labelledby="hTitle"><div class="card">
