@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The GG Wordle</title>
-<meta name="claude:search" content="A daily five-letter word guessing game, like Wordle. Type a word, get green, yellow and gray tiles, and solve it in six tries. It has an archive of past puzzles, stats, a spoiler-free result to copy and win animations. Black, white, blue and yellow, in the style of a newspaper mini crossword.">
+<meta name="claude:search" content="A daily five-letter word guessing game, like Wordle. Type a word, get green, yellow and gray tiles, and solve it in six tries. It has an archive of past puzzles, stats, a spoiler-free result to copy and win animations. Black, white, lavender and yellow, in the style of a newspaper mini crossword.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
-:root{color-scheme:light;--ink:#000;--paper:#fff;--muted:#666;--line:#d3d6da;--right:#2f8f46;--near:#ffe23e;--miss:#63676d;--blue:#c8e6ff;--blue-edge:#9fcdf2}
+:root{color-scheme:light;--ink:#000;--paper:#fff;--muted:#666;--line:#d3d6da;--right:#2f8f46;--near:#ffe23e;--miss:#63676d;--accent:#e2d6fb;--accent-edge:#bfa8ee}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{background:var(--paper);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif}
@@ -30,7 +30,7 @@ header h1{font-size:30px}
 .area{flex:1 1 0;min-height:150px;container-type:size;display:flex;align-items:center;justify-content:center;margin:12px 0}
 #grid{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(6,1fr);gap:5px;width:min(100cqw - 16px,100cqh*5/6,350px);aspect-ratio:5/6}
 .tile{display:grid;place-items:center;border:2px solid var(--line);background:#fff;font-weight:700;font-size:clamp(18px,7.5cqh,34px);line-height:1;text-transform:uppercase;user-select:none}
-.tile.full{border-color:#000}.tile.now{background:var(--blue);border-color:#000}
+.tile.full{border-color:#000}.tile.now{background:var(--accent);border-color:#000}
 .tile.right{background:var(--right);border-color:var(--right);color:#fff}
 .tile.near{background:var(--near);border-color:#000;color:#000}
 .tile.miss{background:var(--miss);border-color:var(--miss);color:#fff}
@@ -47,29 +47,29 @@ header h1{font-size:30px}
 #archive{max-width:520px;margin:auto;padding:18px 16px 40px}
 #archive header{margin-bottom:18px}#archive header p{margin:6px 0 12px;color:var(--muted)}
 #list{display:grid;gap:18px;list-style:none;margin:0;padding:0}
-#list li{border:1px solid var(--blue-edge);border-radius:10px;overflow:hidden}
-.top{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:12px 14px;background:var(--blue);border-bottom:1px solid var(--blue-edge)}
+#list li{border:1px solid var(--accent-edge);border-radius:10px;overflow:hidden}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:12px 14px;background:var(--accent);border-bottom:1px solid var(--accent-edge)}
 .top h2{font-size:19px;line-height:1.2}.top small{font-size:14px;color:#3d4a55}.top .pill{min-height:44px;padding:4px 18px}
 #list .scores{padding:12px 14px}#list .scores:has(table){padding:0}
 .mini{display:grid;grid-template-columns:repeat(5,6px);gap:1px}.mini i{height:6px;background:var(--miss)}.mini .right{background:var(--right)}.mini .near{background:var(--near)}
 
 dialog{border:0;padding:0;background:none;width:min(400px,calc(100vw - 24px));max-height:calc(100dvh - 24px);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
-#result::backdrop{background:#c8e6ff} /* solid, so a screenshot of the result doesn't show the solved board */
+#result::backdrop{background:#e2d6fb} /* solid, so a screenshot of the result doesn't show the solved board */
 .card{background:#fff;border:2px solid #000;border-radius:14px;padding:22px 20px;text-align:center}
 .card h2{font-size:29px;margin-bottom:6px}.card h3{font-size:19px;margin:20px 0 8px}.card p{margin:6px 0}
 .card .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
 #result .acts{gap:8px}#result .acts .pill{padding:8px 14px}
-#note{background:var(--blue);border-radius:8px;padding:10px 12px;margin-top:12px}
+#note{background:var(--accent);border-radius:8px;padding:10px 12px;margin-top:12px}
 #scoreForm{margin-top:16px}#scoreForm label{display:block;font-weight:600}#scoreForm div{display:flex;gap:8px;justify-content:center;margin-top:8px}
 #initials{width:104px;height:44px;border:2px solid #000;border-radius:8px;text-align:center;font:700 22px/1 inherit;font-family:inherit;letter-spacing:4px;text-transform:uppercase}
 #initials::placeholder{color:#a5a9ae}
 #scoreMsg{font-weight:600}#scoreMsg.bad{color:#b0201c}
 .scores{color:var(--muted);font-size:15px;text-align:center}.scores table{width:100%;border-collapse:collapse;color:var(--ink);font-size:16px}
 .scores td{padding:7px 10px;text-align:left}.scores td:first-child{width:36px;font-weight:700}.scores td:nth-child(2){font-weight:700;letter-spacing:1px}.scores td:last-child{text-align:right}
-.scores .more{display:block;width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:#fff;color:var(--ink);font-size:15px;font-weight:600}.scores .more:hover{background:var(--blue)}.scores .more:focus-visible{outline-offset:-3px}
+.scores .more{display:block;width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:#fff;color:var(--ink);font-size:15px;font-weight:600}.scores .more:hover{background:var(--accent)}.scores .more:focus-visible{outline-offset:-3px}
 .scores th{padding:9px 10px 5px;text-align:left;font-size:13px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line)}.scores th:last-child{text-align:right}.scores td:last-child{font-weight:600;font-variant-numeric:tabular-nums}
-.scores tbody tr:nth-child(odd){background:#f3f4f6}.scores tbody tr.me{background:var(--blue)}
+.scores tbody tr:nth-child(odd){background:#f3f4f6}.scores tbody tr.me{background:var(--accent)}
 .figs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}.figs b{display:block;font-size:26px;line-height:1.1}.figs span{font-size:13px;line-height:1.2;display:block}
 .dist{display:grid;grid-template-columns:14px minmax(0,1fr);gap:5px 8px;text-align:left;font-size:14px;font-weight:600}
 .dist i{display:block;font-style:normal;background:var(--miss);color:#fff;text-align:right;padding:0 7px;min-width:24px}.dist i.me{background:var(--right)}
