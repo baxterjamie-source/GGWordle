@@ -68,7 +68,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .scores{color:var(--muted);font-size:15px;text-align:center}.scores table{width:100%;border-collapse:collapse;color:var(--ink);font-size:16px}
 .scores td{padding:7px 10px;text-align:left}.scores td:first-child{width:36px;font-weight:700}.scores td:nth-child(2){font-weight:700;letter-spacing:1px}.scores td:last-child{text-align:right}
 .scores .more{display:block;width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:#fff;color:var(--ink);font-size:15px;font-weight:600}.scores .more:hover{background:var(--blue)}.scores .more:focus-visible{outline-offset:-3px}
-.scores tr:nth-child(odd){background:#f3f4f6}.scores tr.me{background:var(--blue)}
+.scores th{padding:9px 10px 5px;text-align:left;font-size:13px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line)}.scores th:last-child{text-align:right}.scores td:last-child{font-weight:600;font-variant-numeric:tabular-nums}
+.scores tbody tr:nth-child(odd){background:#f3f4f6}.scores tbody tr.me{background:var(--blue)}
 .figs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}.figs b{display:block;font-size:26px;line-height:1.1}.figs span{font-size:13px;line-height:1.2;display:block}
 .dist{display:grid;grid-template-columns:14px minmax(0,1fr);gap:5px 8px;text-align:left;font-size:14px;font-weight:600}
 .dist i{display:block;font-style:normal;background:var(--miss);color:#fff;text-align:right;padding:0 7px;min-width:24px}.dist i.me{background:var(--right)}
@@ -300,17 +301,19 @@ async function fill(el, day, current, max) {
   if (!current()) return;
   if (!rows.length) { el.textContent = 'No scores yet. Be the first!'; return; }
   const t = document.createElement('table'), mineId = PID(day) + '::' + token();
+  t.innerHTML = '<thead><tr><th scope="col">#</th><th scope="col">Initials</th><th scope="col">Guesses</th></tr></thead><tbody></tbody>';
+  const list = t.tBodies[0];
   rows.forEach((r, i) => {
-    const tr = t.insertRow();
+    const tr = list.insertRow();
     tr.hidden = i >= max;
     if (r.id === mineId) tr.className = 'me';
-    [1 + rows.filter(o => o.guesses < r.guesses).length, r.initials, r.guesses + (r.guesses === 1 ? ' guess' : ' guesses')].forEach(v => tr.insertCell().textContent = v);
+    [1 + rows.filter(o => o.guesses < r.guesses).length, r.initials, r.guesses].forEach(v => tr.insertCell().textContent = v);
   });
   el.replaceChildren(t);
   if (rows.length > max) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'more';
-    const set = all => { [...t.rows].forEach((tr, i) => tr.hidden = !all && i >= max); b.textContent = all ? 'Show top ' + max : `Show ${rows.length - max} more…`; b.setAttribute('aria-expanded', all); };
+    const set = all => { [...list.rows].forEach((tr, i) => tr.hidden = !all && i >= max); b.textContent = all ? 'Show top ' + max : `Show ${rows.length - max} more…`; b.setAttribute('aria-expanded', all); };
     b.onclick = () => { set(b.getAttribute('aria-expanded') !== 'true'); b.scrollIntoView({ block: 'nearest' }); };
     set(false); el.append(b);
   }
