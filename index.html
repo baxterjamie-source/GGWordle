@@ -55,6 +55,7 @@ header h1{font-size:30px}
 
 dialog{border:0;padding:0;background:none;width:min(400px,calc(100vw - 24px));max-height:calc(100dvh - 24px);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
+#result::backdrop{background:#c8e6ff} /* solid, so a screenshot of the result doesn't show the solved board */
 .card{background:#fff;border:2px solid #000;border-radius:14px;padding:22px 20px;text-align:center}
 .card h2{font-size:29px;margin-bottom:6px}.card h3{font-size:19px;margin:20px 0 8px}.card p{margin:6px 0}
 .card .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
@@ -96,7 +97,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </main>
 
 <dialog id="result" aria-labelledby="rTitle"><div class="card">
-  <h2 id="rTitle"></h2><p id="rText"></p><p id="note" hidden></p>
+  <h2 id="rTitle"></h2><p id="rText"></p><button class="pill" id="reveal" hidden></button><p id="note" hidden></p>
   <section id="board" hidden>
     <form id="scoreForm"><label for="initials">Add your initials to the leaderboard</label>
       <div><input id="initials" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AAA"><button class="pill dark" id="saveScore">Save</button></div></form>
@@ -124,6 +125,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <script>
 {
 const $ = id => document.getElementById(id);
+const SITE = 'https://baxterjamie-source.github.io/GGWordle/'; // the link in a copied result
 const KEY = 'gg-wordle::', SAID = ['Genius!', 'Magnificent!', 'Impressive!', 'Splendid!', 'Great!', 'Phew!'];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -256,8 +258,12 @@ function stats() {
 function showResult(general) {
   const s = stats(), over = done(st) && !general;
   $('rTitle').textContent = !over ? 'Your stats' : st.won ? 'You solved it!' : 'So close!';
-  $('rText').textContent = !over ? 'Saved on this device.' : st.won ? `${answer.toUpperCase()} in ${st.g.length} ${st.g.length === 1 ? 'guess' : 'guesses'}.` : `The word was ${answer.toUpperCase()}.`;
-  const note = over && mine(id)?.note; $('note').hidden = !note; $('note').textContent = note || '';
+  $('rText').textContent = !over ? 'Saved on this device.' : st.won ? `Puzzle ${numOf(id)} in ${st.g.length} ${st.g.length === 1 ? 'guess' : 'guesses'}.` : `Puzzle ${numOf(id)} got away this time.`;
+  // No spoilers until they're asked for: the word (after a loss) and a personal note stay behind a button.
+  const note = over && mine(id)?.note || '', word = over && !st.won ? `The word was ${answer.toUpperCase()}.` : '';
+  $('note').hidden = true; $('note').textContent = '';
+  $('reveal').hidden = !note && !word; $('reveal').textContent = word ? 'Show the word' : 'Show the note';
+  $('reveal').onclick = () => { $('reveal').hidden = true; $('note').hidden = false; $('note').textContent = [word, note].filter(Boolean).join(' '); };
   $('figs').innerHTML = [[s.played, 'Played'], [s.played ? Math.round(s.won / s.played * 100) + '%' : '0%', 'Solved'], [s.now, 'Day streak'], [s.best, 'Best streak']].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('');
   const top = Math.max(1, ...s.dist);
   $('dist').innerHTML = s.dist.map((n, i) => `<span>${i + 1}</span><div><i style="width:${n / top * 100}%" class="${over && st.won && st.g.length === i + 1 ? 'me' : ''}">${n}</i></div>`).join('');
@@ -311,7 +317,7 @@ $('scoreForm').onsubmit = async e => {
 };
 $('copy').onclick = async () => {
   const sq = { right: '🟩', near: '🟨', miss: '⬛' };
-  const text = `The GG Wordle ${numOf(id)} · ${st.won ? st.g.length : 'X'}/6\n\n` + st.g.map(g => mark(g, answer).map(m => sq[m]).join('')).join('\n');
+  const text = `The GG Wordle ${numOf(id)} · ${st.won ? st.g.length : 'X'}/6\n\n` + st.g.map(g => mark(g, answer).map(m => sq[m]).join('')).join('\n') + `\n\nCan you beat me? ${SITE}#${id}`;
   try { await navigator.clipboard.writeText(text); $('copy').textContent = 'Copied'; } catch (e) { $('copy').textContent = "Couldn't copy"; }
 };
 
@@ -344,7 +350,7 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.close
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || $('game').hidden || document.querySelector('dialog[open]')) return;
-  if (e.key === 'Enter') { if (e.target.closest?.('button')) return; press('>'); }
+  if (e.key === 'Enter') { if (e.target.closest?.('button')) return; e.preventDefault(); press('>'); } // or the same Enter would also press a button on the result screen
   else if (e.key === 'Backspace') press('<');
   else if (/^[a-z]$/i.test(e.key)) { if (document.activeElement?.closest?.('header')) document.activeElement.blur(); press(e.key.toLowerCase()); }
 });
